@@ -196,7 +196,7 @@ export function Calculator() {
               onClick={goToForm}
               className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-green-deep text-white font-semibold hover:bg-[#356a19] transition-all hover:-translate-y-0.5"
             >
-              Voglio il prezzo preciso per casa mia
+              Voglio un preventivo preciso
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </button>
             <button type="button" onClick={() => setStep(0)} className="px-5 py-3.5 rounded-xl border border-ink-900/15 font-semibold text-ink-800 hover:bg-ink-900/5">
