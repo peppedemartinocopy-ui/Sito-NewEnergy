@@ -107,6 +107,20 @@ async function viaSsr() {
   np = compactHtml(deferScript(np));
   fs.writeFileSync(napoliFile, np);
   console.log(`[prerender] OK (SSR) — dist/pannelli-solari-napoli.html creato, ${(fs.statSync(napoliFile).size / 1024).toFixed(1)} KB`);
+  // Terza pagina: /costo-impianto-fotovoltaico (calcolatore). In bozza: noindex.
+  const costoMarkup = mod.renderCosto();
+  if (typeof costoMarkup !== 'string' || costoMarkup.length < 5000) throw new Error('HTML pagina costo troppo corto');
+  let cp = napoliPage(html, mod.costoSeo, costoMarkup);
+  cp = cp.replace(/<link rel="preload" as="image" href="\/images\/hero-v2\.webp"[^>]*>/, '');
+  if (mod.costoSeo.noindex) {
+    const before = cp;
+    cp = cp.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex, nofollow">');
+    if (cp === before) throw new Error('[costo] meta robots non trovato');
+  }
+  cp = compactHtml(deferScript(cp));
+  const costoFile = path.join(root, 'dist', 'costo-impianto-fotovoltaico.html');
+  fs.writeFileSync(costoFile, cp);
+  console.log(`[prerender] OK (SSR) — dist/costo-impianto-fotovoltaico.html creato (noindex: ${mod.costoSeo.noindex})`);
   fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true });
   console.log(`[prerender] OK (SSR) — dist/index.html aggiornato, ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
 }
