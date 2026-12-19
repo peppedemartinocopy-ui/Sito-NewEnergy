@@ -93,7 +93,7 @@ export function Calculator() {
       `Bolletta: ${BOLLETTE.find((x) => x.id === bolletta)!.label} al mese. ` +
       `Consumi: ${CONSUMI.find((x) => x.id === consumi)!.label.toLowerCase()}. ` +
       `Impianto stimato: ${est.tier.kw} kW${est.battery ? ` con accumulo da ${est.tier.kwh} kWh` : ' senza accumulo'}, ` +
-      `${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei il prezzo preciso.`;
+      `${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei un preventivo preciso.`;
     const ta = document.querySelector<HTMLTextAreaElement>('#contattaci textarea[name="messaggio"]');
     if (ta) {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
