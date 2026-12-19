@@ -35,8 +35,7 @@ export default function CostoPage() {
         <section id="top" className="bg-ink-900 pb-12" style={{ paddingTop: PRICING_CONFIRMED ? 112 : 48 }}>
           <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
             <h1 className="max-w-3xl text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold text-white leading-[1.1]">
-              Quanto costa un impianto fotovoltaico?{' '}
-              <span className="block text-[#8fbf6c] mt-1">Calcolalo in 30 secondi.</span>
+              Calcola <span className="text-[#8fbf6c]">il prezzo</span> per il tuo impianto fotovoltaico.
             </h1>
             <p className="mt-5 text-lg text-white/85 leading-relaxed max-w-2xl">
               Tre domande e ti diciamo quanto costa più o meno un impianto per casa tua, se ti serve la batteria e
