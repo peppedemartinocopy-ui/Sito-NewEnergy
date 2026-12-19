@@ -6,18 +6,65 @@ import { BrandsMarquee } from './BrandsMarquee';
 
 const STEPS = 3;
 
-function Option({ label, hint, active, onClick }: { label: string; hint?: string; active: boolean; onClick: () => void }) {
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+// Disegni semplici dei tipi di tetto (stessa linea, colore del testo).
+const ROOF_ICONS: Record<string, JSX.Element> = {
+  falde: (
+    <svg viewBox="0 0 48 48" className="w-11 h-11" aria-hidden="true" {...S}>
+      <path d="M4 24 24 8l20 16" />
+      <path d="M9 21v19h30V21" />
+      <path d="M14 20l5-4M22 17l5-4M30 21l5-4" opacity=".55" />
+      <path d="M20 40V30h8v10" />
+    </svg>
+  ),
+  piano: (
+    <svg viewBox="0 0 48 48" className="w-11 h-11" aria-hidden="true" {...S}>
+      <path d="M5 18h38v5H5z" />
+      <path d="M9 23v17h30V23" />
+      <path d="M10 18v-4h6v4M32 18v-3h4v3" />
+      <path d="M19 40v-9h10v9" />
+    </svg>
+  ),
+  lamiera: (
+    <svg viewBox="0 0 48 48" className="w-11 h-11" aria-hidden="true" {...S}>
+      <path d="M4 20 24 10l20 10" />
+      <path d="M8 18v22h32V18" />
+      <path d="M14 22v18M20 22v18M26 22v18M32 22v18" opacity=".45" />
+      <path d="M17 40v-8h14v8" />
+    </svg>
+  ),
+  condominio: (
+    <svg viewBox="0 0 48 48" className="w-11 h-11" aria-hidden="true" {...S}>
+      <path d="M11 42V8h18v34M29 18h8v24" />
+      <path d="M16 14h3M21 14h3M16 21h3M21 21h3M16 28h3M21 28h3M32 25h2M32 32h2" />
+      <path d="M8 42h34M18 42v-6h4v6" />
+    </svg>
+  ),
+  nonso: (
+    <svg viewBox="0 0 48 48" className="w-11 h-11" aria-hidden="true" {...S}>
+      <path d="M4 24 24 8l20 16" />
+      <path d="M9 21v19h30V21" />
+      <path d="M20 27a4 4 0 1 1 6 3.4c-1.4.8-2 1.5-2 3M24 37.5v.1" />
+    </svg>
+  ),
+};
+
+function Option({ label, hint, icon, active, onClick }: { label: string; hint?: string; icon?: JSX.Element; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`w-full text-left px-5 py-4 rounded-xl border transition-all ${
+      className={`w-full text-left px-5 py-4 rounded-xl border transition-all ${icon ? 'flex items-center gap-4 ' : ''}${
         active ? 'bg-brand-green text-white border-brand-green' : 'bg-white text-ink-900 border-ink-900/15 hover:border-brand-green/60'
       }`}
     >
+      {icon && <span className={`shrink-0 ${active ? 'text-white' : 'text-brand-green'}`}>{icon}</span>}
+      <span className="min-w-0">
       <span className="font-semibold">{label}</span>
       {hint && <span className={`block text-sm mt-0.5 ${active ? 'text-white/85' : 'text-ink-700/70'}`}>{hint}</span>}
+      </span>
     </button>
   );
 }
@@ -77,7 +124,7 @@ export function Calculator() {
             <div className="mt-6">
               <h2 className="font-display font-bold text-xl sm:text-2xl text-ink-900">Che tipo di tetto hai?</h2>
               <div className="mt-5 grid gap-3">
-                {TETTI.map((o) => <Option key={o.id} label={o.label} active={tetto === o.id} onClick={() => pick(setTetto, o.id)} />)}
+                {TETTI.map((o) => <Option key={o.id} label={o.label} icon={ROOF_ICONS[o.id]} active={tetto === o.id} onClick={() => pick(setTetto, o.id)} />)}
               </div>
             </div>
           )}
