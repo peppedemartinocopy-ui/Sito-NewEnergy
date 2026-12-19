@@ -105,6 +105,7 @@ export function Calculator() {
   };
 
   return (
+    <>
     <div className="rounded-3xl bg-white border border-ink-900/10 shadow-card p-5 sm:p-8">
       {!done && (
         <div>
@@ -216,5 +217,12 @@ export function Calculator() {
         </div>
       )}
     </div>
+    {!done && (
+      <div className="mt-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-700/60 mb-2 text-center">Marchi con cui lavoriamo</p>
+        <BrandsMarquee />
+      </div>
+    )}
+    </>
   );
 }
