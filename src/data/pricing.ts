@@ -57,6 +57,10 @@ export const ASSUMPTIONS = {
   maxCover: 0.85, // quota massima di consumo coperta dall'autoconsumo
 };
 
+// Detrazione IRPEF (recupero patrimonio edilizio) per l'abitazione principale, in 10 quote annuali.
+// 50% in vigore nel 2026; per il 2027 la proroga è nel DDL di bilancio, non ancora legge: verificare prima di pubblicare.
+export const DETRAZIONE = { rate: 0.5, anni: 10 };
+
 export function wantsBattery(consumi: string) {
   return consumi !== 'giorno';
 }

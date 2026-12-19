@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
-import { BOLLETTE, CONSUMI, TETTI, estimate, eur } from '@/data/pricing';
+import { BOLLETTE, CONSUMI, DETRAZIONE, TETTI, estimate, eur } from '@/data/pricing';
 import { trackEvent } from '@/lib/analytics';
 import { BrandsMarquee } from './BrandsMarquee';
 
@@ -159,14 +159,23 @@ export function Calculator() {
               : 'Consumi soprattutto di giorno, quando i pannelli producono: per te la batteria non è necessaria.'}
           </p>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 rounded-2xl bg-[#f4f9ee] border border-brand-green/20 p-5">
-            <div>
-              <p className="text-xs text-ink-700/70">Prezzo indicativo, IVA inclusa</p>
-              <p className="mt-1 font-display font-bold text-2xl text-ink-900">{eur(est.tier.min)} – {eur(est.tier.max)}</p>
+          <div className="mt-5 rounded-2xl bg-[#f4f9ee] border border-brand-green/20 p-5 space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <p className="text-xs text-ink-700/70">Prezzo indicativo, IVA inclusa</p>
+                <p className="mt-1 font-display font-bold text-2xl text-ink-900">{eur(est.tier.min)} – {eur(est.tier.max)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-ink-700/70">Dopo la detrazione del {DETRAZIONE.rate * 100}%</p>
+                <p className="mt-1 font-display font-bold text-2xl text-brand-green-dark">
+                  {eur(est.tier.min * (1 - DETRAZIONE.rate))} – {eur(est.tier.max * (1 - DETRAZIONE.rate))}
+                </p>
+                <p className="text-xs text-ink-700/70">recuperati in {DETRAZIONE.anni} anni</p>
+              </div>
             </div>
-            <div>
+            <div className="border-t border-brand-green/20 pt-4">
               <p className="text-xs text-ink-700/70">Risparmio in bolletta</p>
-              <p className="mt-1 font-display font-bold text-2xl text-ink-900">circa {eur(est.savingsYear)} l’anno</p>
+              <p className="mt-1 font-display font-bold text-xl text-ink-900">circa {eur(est.savingsYear)} l’anno</p>
             </div>
           </div>
 
@@ -187,7 +196,8 @@ export function Calculator() {
           <p className="mt-4 flex gap-2 text-xs text-ink-700/75 leading-relaxed">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
             Stima molto approssimativa, fatta solo sulle tue risposte. Il prezzo preciso dipende dal sopralluogo. La
-            detrazione fiscale può abbassare il costo reale: ti spieghiamo come funziona nel preventivo.
+            detrazione del {DETRAZIONE.rate * 100}% vale per l’abitazione principale (aliquota 2026, per gli anni dopo dipende dalla
+            legge di bilancio). Non è uno sconto in fattura: il costo lo anticipi tu e la recuperi dall’IRPEF in {DETRAZIONE.anni} quote annuali.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
