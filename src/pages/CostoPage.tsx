@@ -6,12 +6,10 @@ import { Header, type NavLink } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { FAQ } from '@/components/FAQ';
-import { Contact } from '@/components/Contact';
 import { Calculator } from '@/components/Calculator';
 
 const NAV: NavLink[] = [
   { href: '#calcolatore', label: 'Calcolatore' },
-  { href: '#contattaci', label: 'Preventivo' },
   { href: '#faq', label: 'FAQ' },
   { href: '/', label: 'Home' },
 ];
@@ -49,8 +47,6 @@ export default function CostoPage() {
             <Calculator />
           </div>
         </section>
-
-        <Contact />
 
         <section className="py-14 bg-white">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 text-[16px] text-ink-700/90 leading-relaxed space-y-4">

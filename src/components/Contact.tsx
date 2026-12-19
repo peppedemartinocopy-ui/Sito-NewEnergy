@@ -6,7 +6,7 @@ import { trackFormSubmit, trackWhatsAppClick } from '@/lib/analytics';
 import { WHATSAPP_HREF } from '@/lib/whatsapp';
 
 
-const COMUNI = [
+export const COMUNI = [
   'Napoli', 'Pozzuoli', 'Bacoli', 'Giugliano', 'Caserta', 'Aversa',
   'Avellino', 'Salerno', 'Benevento', 'Casoria', 'Ercolano', 'Torre del Greco',
   'Marano', 'Quarto', 'Ischia', 'Sorrento', 'Altro comune in Campania',
@@ -28,17 +28,19 @@ const TEMPISTICHE = [
 ];
 
 // "Come ci hai trovato?": serve a capire da dove arrivano i lead davvero, oltre ai dati degli annunci.
-const PROVENIENZE = [
+export const PROVENIENZE = [
   { value: 'facebook-instagram', label: 'Facebook / Instagram' },
   { value: 'intelligenza-artificiale', label: 'Intelligenza Artificiale (ChatGPT, Gemini, Claude, Grok ecc.)' },
   { value: 'ricerca-google', label: 'Ricerca Google' },
 ];
 
-type Status = 'idle' | 'loading' | 'success' | 'error';
+export const LEAD_WEBHOOK = 'https://hook.eu1.make.com/qe5owsa7ecyzv7qjjl2mhwt4qx4bh1nz';
+
+export type Status = 'idle' | 'loading' | 'success' | 'error';
 
 // Legge i parametri di tracciamento (UTM + gclid) dalla query string corrente.
 // Se un parametro non è presente, restituisce stringa vuota.
-function getTrackingParams() {
+export function getTrackingParams() {
   const params = new URLSearchParams(window.location.search);
   return {
     utm_source: params.get('utm_source') ?? '',
@@ -75,7 +77,7 @@ export function Contact() {
     };
 
     try {
-      const res = await fetch('https://hook.eu1.make.com/qe5owsa7ecyzv7qjjl2mhwt4qx4bh1nz', {
+      const res = await fetch(LEAD_WEBHOOK, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -255,10 +257,10 @@ export function Contact() {
   );
 }
 
-const inputCls =
+export const inputCls =
   'w-full px-4 py-3 rounded-xl border border-ink-900/12 bg-white text-ink-900 placeholder:text-ink-700/40 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 outline-none transition-all text-base';
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+export function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="block text-sm font-medium text-ink-800 mb-1">

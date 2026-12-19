@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
 import { BOLLETTE, CONSUMI, DETRAZIONE, TETTI, estimate, eur } from '@/data/pricing';
-import { trackEvent } from '@/lib/analytics';
 import { BrandsMarquee } from './BrandsMarquee';
+import { CalcForm } from './CalcForm';
 
 const STEPS = 3;
 
@@ -86,23 +86,13 @@ export function Calculator() {
     setTimeout(() => setStep((s) => s + 1), 180);
   };
 
-  const goToForm = () => {
-    if (!est) return;
-    const msg =
-      `${TETTI.find((x) => x.id === tetto)!.label}. ` +
+  const message = est
+    ? `${TETTI.find((x) => x.id === tetto)!.label}. ` +
       `Bolletta: ${BOLLETTE.find((x) => x.id === bolletta)!.label} al mese. ` +
       `Consumi: ${CONSUMI.find((x) => x.id === consumi)!.label.toLowerCase()}. ` +
       `Impianto stimato: ${est.tier.kw} kW${est.battery ? ` con accumulo da ${est.tier.kwh} kWh` : ' senza accumulo'}, ` +
-      `${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei un preventivo preciso.`;
-    const ta = document.querySelector<HTMLTextAreaElement>('#contattaci textarea[name="messaggio"]');
-    if (ta) {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-      setter?.call(ta, msg);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    trackEvent('calculator_cta', { event_category: 'calculator', kw: est.tier.kw, kwh: est.tier.kwh });
-    document.getElementById('contattaci')?.scrollIntoView({ behavior: 'smooth' });
-  };
+      `${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei un preventivo preciso.`
+    : '';
 
   return (
     <>
@@ -183,10 +173,6 @@ export function Calculator() {
           <p className="mt-4 text-sm text-ink-800 leading-relaxed">
             Il prezzo varia in base ai materiali scelti: marca e modello di pannelli, inverter e batteria.
           </p>
-          <div className="mt-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-700/60 mb-2">Marchi con cui lavoriamo</p>
-            <BrandsMarquee />
-          </div>
 
           {tetto === 'condominio' && (
             <p className="mt-4 text-sm rounded-lg border-l-4 border-brand-orange bg-brand-orange/10 px-4 py-3 text-ink-900">
@@ -194,26 +180,27 @@ export function Calculator() {
             </p>
           )}
 
-          <p className="mt-4 flex gap-2 text-xs text-ink-700/75 leading-relaxed">
+          <div className="mt-6 pt-6 border-t border-ink-900/10">
+            <h3 className="font-display font-bold text-xl text-ink-900">Vuoi il prezzo preciso per casa tua?</h3>
+            <p className="mt-1 mb-4 text-sm text-ink-700/80">Lascia i tuoi dati: ti richiama Gustavo con un preventivo su misura.</p>
+            <CalcForm key={message} message={message} />
+          </div>
+
+          <div className="mt-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-700/60 mb-2">Marchi con cui lavoriamo</p>
+            <BrandsMarquee />
+          </div>
+
+          <p className="mt-5 flex gap-2 text-xs text-ink-700/75 leading-relaxed">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
             Stima molto approssimativa, fatta solo sulle tue risposte. Il prezzo preciso dipende dal sopralluogo. La
             detrazione del {DETRAZIONE.rate * 100}% vale per l’abitazione principale (aliquota 2026, per gli anni dopo dipende dalla
             legge di bilancio). Non è uno sconto in fattura: il costo lo anticipi tu e la recuperi dall’IRPEF in {DETRAZIONE.anni} quote annuali.
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={goToForm}
-              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-green-deep text-white font-semibold hover:bg-[#356a19] transition-all hover:-translate-y-0.5"
-            >
-              Voglio un preventivo preciso
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
-            <button type="button" onClick={() => setStep(0)} className="px-5 py-3.5 rounded-xl border border-ink-900/15 font-semibold text-ink-800 hover:bg-ink-900/5">
-              Rifai il calcolo
-            </button>
-          </div>
+          <button type="button" onClick={() => setStep(0)} className="mt-5 text-sm font-semibold text-ink-700 underline hover:text-ink-900">
+            Rifai il calcolo
+          </button>
         </div>
       )}
     </div>
