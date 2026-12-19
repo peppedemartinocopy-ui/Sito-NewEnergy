@@ -1,43 +1,52 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Info } from 'lucide-react';
-import { BOLLETTE, DETRAZIONE, estimate, eur } from '@/data/pricing';
+import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import { BOLLETTE, CONSUMI, TETTI, estimate, eur } from '@/data/pricing';
 import { trackEvent } from '@/lib/analytics';
+import { BrandsMarquee } from './BrandsMarquee';
 
-function Choice({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+const STEPS = 3;
+
+function Option({ label, hint, active, onClick }: { label: string; hint?: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
-        active
-          ? 'bg-brand-green text-white border-brand-green shadow-sm'
-          : 'bg-white text-ink-800 border-ink-900/15 hover:border-brand-green/60'
+      className={`w-full text-left px-5 py-4 rounded-xl border transition-all ${
+        active ? 'bg-brand-green text-white border-brand-green' : 'bg-white text-ink-900 border-ink-900/15 hover:border-brand-green/60'
       }`}
     >
-      {label}
+      <span className="font-semibold">{label}</span>
+      {hint && <span className={`block text-sm mt-0.5 ${active ? 'text-white/85' : 'text-ink-700/70'}`}>{hint}</span>}
     </button>
   );
 }
 
 export function Calculator() {
+  const [step, setStep] = useState(0);
+  const [tetto, setTetto] = useState<string | null>(null);
   const [bolletta, setBolletta] = useState<string | null>(null);
-  const [accumulo, setAccumulo] = useState<boolean | null>(null);
-  const [primaCasa, setPrimaCasa] = useState<boolean | null>(null);
+  const [consumi, setConsumi] = useState<string | null>(null);
 
+  const done = step >= STEPS;
   const est = useMemo(() => {
-    if (!bolletta || accumulo === null || primaCasa === null) return null;
-    const b = BOLLETTE.find((x) => x.id === bolletta)!;
-    return estimate(b.value, accumulo, primaCasa);
-  }, [bolletta, accumulo, primaCasa]);
+    if (!bolletta || !consumi) return null;
+    return estimate(BOLLETTE.find((x) => x.id === bolletta)!.value, consumi);
+  }, [bolletta, consumi]);
+
+  const pick = (set: (v: string) => void, v: string) => {
+    set(v);
+    setTimeout(() => setStep((s) => s + 1), 180);
+  };
 
   const goToForm = () => {
     if (!est) return;
-    const b = BOLLETTE.find((x) => x.id === bolletta)!;
     const msg =
-      `[Dal calcolatore] Bolletta ${b.label}/mese; ${est.tier.kw} kW` +
-      (est.tier.kwh ? ` + ${est.tier.kwh} kWh` : ' senza accumulo') +
-      `; ${primaCasa ? 'abitazione principale' : 'altro immobile'}. Stima mostrata: ${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei il prezzo preciso.`;
+      `[Dal calcolatore] Tetto: ${TETTI.find((x) => x.id === tetto)!.label}. ` +
+      `Bolletta: ${BOLLETTE.find((x) => x.id === bolletta)!.label} al mese. ` +
+      `Consumi: ${CONSUMI.find((x) => x.id === consumi)!.label.toLowerCase()}. ` +
+      `Impianto stimato: ${est.tier.kw} kW${est.battery ? ` con accumulo da ${est.tier.kwh} kWh` : ' senza accumulo'}, ` +
+      `${eur(est.tier.min)} – ${eur(est.tier.max)}. Vorrei il prezzo preciso.`;
     const ta = document.querySelector<HTMLTextAreaElement>('#contattaci textarea[name="messaggio"]');
     if (ta) {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
@@ -48,89 +57,107 @@ export function Calculator() {
     document.getElementById('contattaci')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const rate = primaCasa ? DETRAZIONE.primaCasa : DETRAZIONE.altro;
-
   return (
     <div className="rounded-3xl bg-white border border-ink-900/10 shadow-card p-5 sm:p-8">
-      <div className="space-y-6">
+      {!done && (
         <div>
-          <p className="font-semibold text-ink-900">1. Quanto paghi di luce al mese, in media?</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {BOLLETTE.map((b) => (
-              <Choice key={b.id} label={b.label} active={bolletta === b.id} onClick={() => setBolletta(b.id)} />
-            ))}
+          <div className="flex items-center justify-between text-sm text-ink-700/75">
+            <span>Domanda {step + 1} di {STEPS}</span>
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1 font-semibold hover:text-ink-900">
+                <ArrowLeft className="w-4 h-4" /> Indietro
+              </button>
+            )}
           </div>
-        </div>
-        <div>
-          <p className="font-semibold text-ink-900">2. Vuoi la batteria di accumulo?</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Choice label="Sì, con accumulo" active={accumulo === true} onClick={() => setAccumulo(true)} />
-            <Choice label="No, solo pannelli" active={accumulo === false} onClick={() => setAccumulo(false)} />
+          <div className="mt-3 h-1.5 rounded-full bg-ink-900/10 overflow-hidden">
+            <div className="h-full bg-brand-green transition-all" style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
           </div>
-        </div>
-        <div>
-          <p className="font-semibold text-ink-900">3. L’impianto va sulla tua abitazione principale?</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Choice label="Sì, è la mia prima casa" active={primaCasa === true} onClick={() => setPrimaCasa(true)} />
-            <Choice label="No, seconda casa o altro" active={primaCasa === false} onClick={() => setPrimaCasa(false)} />
-          </div>
-        </div>
-      </div>
 
-      <div aria-live="polite" className="mt-8">
-        {!est ? (
-          <p className="text-sm text-ink-700/70">Rispondi alle tre domande: la stima compare qui.</p>
-        ) : (
-          <div className="rounded-2xl bg-[#f4f9ee] border border-brand-green/20 p-5 sm:p-6">
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-green-dark">Stima indicativa</p>
-            <p className="mt-2 text-ink-800">
-              Per i tuoi consumi un impianto da{' '}
-              <strong>
-                {est.tier.kw} kW{est.tier.kwh ? ` con accumulo da ${est.tier.kwh} kWh` : ' senza accumulo'}
-              </strong>
-              .
+          {step === 0 && (
+            <div className="mt-6">
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-ink-900">Che tipo di tetto hai?</h2>
+              <div className="mt-5 grid gap-3">
+                {TETTI.map((o) => <Option key={o.id} label={o.label} active={tetto === o.id} onClick={() => pick(setTetto, o.id)} />)}
+              </div>
+            </div>
+          )}
+          {step === 1 && (
+            <div className="mt-6">
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-ink-900">Quanto paghi di luce al mese, in media?</h2>
+              <div className="mt-5 grid gap-3">
+                {BOLLETTE.map((o) => <Option key={o.id} label={o.label} active={bolletta === o.id} onClick={() => pick(setBolletta, o.id)} />)}
+              </div>
+            </div>
+          )}
+          {step === 2 && (
+            <div className="mt-6">
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-ink-900">Consumi più di giorno o più di sera e di notte?</h2>
+              <div className="mt-5 grid gap-3">
+                {CONSUMI.map((o) => <Option key={o.id} label={o.label} hint={o.hint} active={consumi === o.id} onClick={() => pick(setConsumi, o.id)} />)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {done && est && (
+        <div aria-live="polite">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-green-dark">La tua stima</p>
+          <h2 className="mt-2 font-display font-bold text-2xl text-ink-900">
+            Impianto da {est.tier.kw} kW {est.battery ? `con accumulo da ${est.tier.kwh} kWh` : 'senza accumulo'}
+          </h2>
+          <p className="mt-2 text-ink-700/90">
+            {est.battery
+              ? 'Consumi soprattutto quando il sole non c’è: la batteria ti permette di usare di sera l’energia prodotta di giorno.'
+              : 'Consumi soprattutto di giorno, quando i pannelli producono: per te la batteria non è necessaria.'}
+          </p>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 rounded-2xl bg-[#f4f9ee] border border-brand-green/20 p-5">
+            <div>
+              <p className="text-xs text-ink-700/70">Prezzo indicativo, IVA inclusa</p>
+              <p className="mt-1 font-display font-bold text-2xl text-ink-900">{eur(est.tier.min)} – {eur(est.tier.max)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-ink-700/70">Risparmio in bolletta</p>
+              <p className="mt-1 font-display font-bold text-2xl text-ink-900">circa {eur(est.savingsYear)} l’anno</p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm text-ink-800 leading-relaxed">
+            Il prezzo varia in base ai materiali scelti: marca e modello di pannelli, inverter e batteria.
+          </p>
+          <div className="mt-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-700/60 mb-2">Marchi con cui lavoriamo</p>
+            <BrandsMarquee />
+          </div>
+
+          {tetto === 'condominio' && (
+            <p className="mt-4 text-sm rounded-lg border-l-4 border-brand-orange bg-brand-orange/10 px-4 py-3 text-ink-900">
+              Con il tetto in comune serve il via libera del condominio. Ti diciamo noi come muoverti.
             </p>
-            <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs text-ink-700/70">Prezzo, IVA inclusa</dt>
-                <dd className="mt-1 font-display font-bold text-xl text-ink-900">
-                  {eur(est.tier.min)} – {eur(est.tier.max)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-ink-700/70">Dopo la detrazione del {Math.round(rate * 100)}%</dt>
-                <dd className="mt-1 font-display font-bold text-xl text-ink-900">
-                  {eur(est.netMin)} – {eur(est.netMax)}
-                </dd>
-                <dd className="text-xs text-ink-700/70">recuperati in {DETRAZIONE.anni} anni</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-ink-700/70">Risparmio in bolletta</dt>
-                <dd className="mt-1 font-display font-bold text-xl text-ink-900">
-                  circa {eur(est.savingsYear)} l’anno
-                </dd>
-                <dd className="text-xs text-ink-700/70">
-                  rientro stimato, detrazione inclusa: {Math.round(est.paybackMin)}–{Math.round(est.paybackMax)} anni
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-5 flex gap-2 text-xs text-ink-700/75 leading-relaxed">
-              <Info className="w-4 h-4 shrink-0 mt-0.5" />
-              Stima molto approssimativa, calcolata solo sulla bolletta. Non tiene conto di tetto, esposizione,
-              ombre, consumi reali e componenti scelti. La detrazione non è uno sconto immediato: si recupera
-              dall’IRPEF in {DETRAZIONE.anni} quote annuali.
-            </p>
+          )}
+
+          <p className="mt-4 flex gap-2 text-xs text-ink-700/75 leading-relaxed">
+            <Info className="w-4 h-4 shrink-0 mt-0.5" />
+            Stima molto approssimativa, fatta solo sulle tue risposte. Il prezzo preciso dipende dal sopralluogo. La
+            detrazione fiscale può abbassare il costo reale: ti spieghiamo come funziona nel preventivo.
+          </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <button
               type="button"
               onClick={goToForm}
-              className="group mt-5 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-green-deep text-white font-semibold hover:bg-[#356a19] transition-all hover:-translate-y-0.5"
+              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-green-deep text-white font-semibold hover:bg-[#356a19] transition-all hover:-translate-y-0.5"
             >
               Voglio il prezzo preciso per casa mia
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </button>
+            <button type="button" onClick={() => setStep(0)} className="px-5 py-3.5 rounded-xl border border-ink-900/15 font-semibold text-ink-800 hover:bg-ink-900/5">
+              Rifai il calcolo
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -88,3 +88,8 @@ html[data-cc='ask'] #cookie-banner { display: block; }
 @media (max-width: 639px) {
   .blur-\[120px\] { display: none; }
 }
+
+/* Barra marchi che scorre; ferma se l'utente ha ridotto le animazioni */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
