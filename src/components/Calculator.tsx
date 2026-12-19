@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft, BatteryCharging, Info, PiggyBank, Zap } from 'lucide-react';
 import { BOLLETTE, CONSUMI, DETRAZIONE, TETTI, estimate, eur } from '@/data/pricing';
 import { BrandsMarquee } from './BrandsMarquee';
 import { CalcForm } from './CalcForm';
@@ -141,36 +141,51 @@ export function Calculator() {
       {done && est && (
         <div aria-live="polite">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-green-dark">La tua stima</p>
-          <h2 className="mt-2 font-display font-bold text-2xl text-ink-900">
-            Impianto da {est.tier.kw} kW {est.battery ? `con accumulo da ${est.tier.kwh} kWh` : 'senza accumulo'}
+          <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-ink-900 leading-tight">
+            Impianto da {est.tier.kw} kW
+            {est.battery ? <span className="text-brand-green-dark"> con accumulo da {est.tier.kwh} kWh</span> : ' senza accumulo'}
           </h2>
-          <p className="mt-2 text-ink-700/90">
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green/10 text-brand-green-dark px-3 py-1.5 text-sm font-semibold">
+              <Zap className="w-4 h-4" /> {est.tier.kw} kW di pannelli
+            </span>
+            {est.battery ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green/10 text-brand-green-dark px-3 py-1.5 text-sm font-semibold">
+                <BatteryCharging className="w-4 h-4" /> {est.tier.kwh} kWh di batteria
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-900/5 text-ink-700 px-3 py-1.5 text-sm font-semibold">
+                Batteria non necessaria
+              </span>
+            )}
+          </div>
+          <p className="mt-3 text-[15px] text-ink-700/80 leading-relaxed">
             {est.battery
               ? 'Consumi soprattutto quando il sole non c’è: la batteria ti permette di usare di sera l’energia prodotta di giorno.'
               : 'Consumi soprattutto di giorno, quando i pannelli producono: per te la batteria non è necessaria.'}
           </p>
 
-          <div className="mt-5 rounded-2xl bg-[#f4f9ee] border border-brand-green/20 p-5 space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <p className="text-xs text-ink-700/70">Prezzo indicativo, IVA inclusa</p>
-                <p className="mt-1 font-display font-bold text-2xl text-ink-900">{eur(est.tier.min)} – {eur(est.tier.max)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-ink-700/70">Dopo la detrazione del {DETRAZIONE.rate * 100}%</p>
-                <p className="mt-1 font-display font-bold text-2xl text-brand-green-dark">
-                  {eur(est.tier.min * (1 - DETRAZIONE.rate))} – {eur(est.tier.max * (1 - DETRAZIONE.rate))}
-                </p>
-                <p className="text-xs text-ink-700/70">recuperati in {DETRAZIONE.anni} anni</p>
-              </div>
+          <div className="mt-5 rounded-2xl overflow-hidden shadow-card">
+            <div className="bg-ink-900 text-white p-5 sm:p-6">
+              <p className="text-sm text-white/70">Prezzo indicativo, IVA inclusa</p>
+              <p className="mt-1 font-display font-bold text-2xl sm:text-3xl">{eur(est.tier.min)} – {eur(est.tier.max)}</p>
             </div>
-            <div className="border-t border-brand-green/20 pt-4">
-              <p className="text-xs text-ink-700/70">Risparmio in bolletta</p>
-              <p className="mt-1 font-display font-bold text-xl text-ink-900">circa {eur(est.savingsYear)} l’anno</p>
+            <div className="bg-brand-green p-5 sm:p-6 text-white">
+              <p className="text-sm font-semibold text-white/90">Dopo la detrazione del {DETRAZIONE.rate * 100}%</p>
+              <p className="mt-1 font-display font-extrabold text-4xl sm:text-5xl leading-none">
+                {eur(est.tier.min * (1 - DETRAZIONE.rate))} – {eur(est.tier.max * (1 - DETRAZIONE.rate))}
+              </p>
+              <p className="mt-2 text-sm text-white/85">recuperati in {DETRAZIONE.anni} anni dall’IRPEF</p>
+            </div>
+            <div className="bg-[#f4f9ee] px-5 py-4 flex items-center gap-3">
+              <PiggyBank className="w-6 h-6 text-brand-green-dark shrink-0" />
+              <p className="text-ink-900">
+                Risparmi circa <strong className="font-display text-lg">{eur(est.savingsYear)} l’anno</strong> in bolletta
+              </p>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-ink-800 leading-relaxed">
+          <p className="mt-3 text-sm text-ink-700/80 leading-relaxed">
             Il prezzo varia in base ai materiali scelti: marca e modello di pannelli, inverter e batteria.
           </p>
 
@@ -180,9 +195,9 @@ export function Calculator() {
             </p>
           )}
 
-          <div className="mt-6 pt-6 border-t border-ink-900/10">
-            <h3 className="font-display font-bold text-xl text-ink-900">Vuoi il prezzo preciso per casa tua?</h3>
-            <p className="mt-1 mb-4 text-sm text-ink-700/80">Lascia i tuoi dati: ti richiama Gustavo con un preventivo su misura.</p>
+          <div className="mt-8 rounded-2xl border-2 border-brand-green/30 bg-[#f4f9ee] p-5 sm:p-6">
+            <h3 className="font-display font-extrabold text-2xl text-ink-900 leading-tight">Vuoi il prezzo preciso per casa tua?</h3>
+            <p className="mt-1.5 mb-5 text-[15px] text-ink-700/85">Lascia i tuoi dati: ti richiama Gustavo con un preventivo su misura.</p>
             <CalcForm key={message} message={message} />
           </div>
 
