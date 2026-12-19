@@ -172,7 +172,7 @@ export function Calculator() {
             </div>
             <div className="bg-brand-green p-5 sm:p-6 text-white">
               <p className="text-sm font-semibold text-white/90">Dopo la detrazione del {DETRAZIONE.rate * 100}%</p>
-              <p className="mt-1 font-display font-extrabold text-4xl sm:text-5xl leading-none">
+              <p className="mt-1 font-display font-extrabold text-[1.85rem] sm:text-5xl leading-none whitespace-nowrap">
                 {eur(est.tier.min * (1 - DETRAZIONE.rate))} – {eur(est.tier.max * (1 - DETRAZIONE.rate))}
               </p>
               <p className="mt-2 text-sm text-white/85">recuperati in {DETRAZIONE.anni} anni dall’IRPEF</p>
