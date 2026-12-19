@@ -89,7 +89,7 @@ export function Calculator() {
   const goToForm = () => {
     if (!est) return;
     const msg =
-      `[Dal calcolatore] Tetto: ${TETTI.find((x) => x.id === tetto)!.label}. ` +
+      `${TETTI.find((x) => x.id === tetto)!.label}. ` +
       `Bolletta: ${BOLLETTE.find((x) => x.id === bolletta)!.label} al mese. ` +
       `Consumi: ${CONSUMI.find((x) => x.id === consumi)!.label.toLowerCase()}. ` +
       `Impianto stimato: ${est.tier.kw} kW${est.battery ? ` con accumulo da ${est.tier.kwh} kWh` : ' senza accumulo'}, ` +
